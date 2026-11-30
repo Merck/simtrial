@@ -170,7 +170,7 @@ lt.simtrial_gs_wlr <- function(data,
       startsWith(names(x), "asy"), "Asymptotic",
       ifelse(startsWith(names(x), "sim"), "Simulated", "Analysis"))
     ans |>
-      lt::lt_label(stats::setNames(labels, names(x))) |>
+      lt::lt_label(list(names(x), labels)) |>
       lt::lt_header(title = title, subtitle = subtitle)
   }
 }
