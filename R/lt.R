@@ -132,24 +132,12 @@ lt.simtrial_gs_wlr <- function(data,
     # get the design type, either one-sided or two-sided
     design_type <- attributes(x)$design_type
 
-    # lt has no tidyselect, so enumerate the columns of each spanner explicitly.
-    # The columns must be listed in the same paired order (asymptotic before
-    # simulated) that lt_move() lays them out below, because lt matches a
-    # spanner to the visual position of its first column and then spans the
-    # next length(columns) columns; listing them in any other order would
-    # misalign the spanners (and silently drop later ones).
-    time_cols <- c("asy_time", "sim_time")
-    n_cols <- c("asy_n", "sim_n")
-    event_cols <- c("asy_event", "sim_event")
-    upper_cols <- c("asy_upper_prob", "sim_upper_prob")
-    lower_cols <- c("asy_lower_prob", "sim_lower_prob")
-
-    # build an lt table as return, moving the paired asymptotic/simulated columns
-    # right after `analysis` so each spanner covers a contiguous block
+    # keep each asymptotic/simulated pair together, right after `analysis`
     ans <- as.data.frame(x) |>
       lt::lt() |>
       lt::lt_move(
-        columns = c(time_cols, n_cols, event_cols),
+        columns = c("asy_time", "sim_time", "asy_n", "sim_n",
+                    "asy_event", "sim_event"),
         after = "analysis")
 
     # for a two-sided design, keep the efficacy (upper) and futility (lower)
@@ -157,22 +145,23 @@ lt.simtrial_gs_wlr <- function(data,
     if (design_type == "two-sided") {
       ans <- ans |>
         lt::lt_move(
-          columns = c(upper_cols, lower_cols),
+          columns = c("asy_upper_prob", "sim_upper_prob",
+                      "asy_lower_prob", "sim_lower_prob"),
           after = "sim_event")
     }
 
     ans <- ans |>
-      lt::lt_spanner(label = "Time", columns = time_cols) |>
-      lt::lt_spanner(label = "Events", columns = event_cols) |>
-      lt::lt_spanner(label = "N", columns = n_cols) |>
+      lt::lt_spanner(label = "Time", columns = ~endsWith(., "_time")) |>
+      lt::lt_spanner(label = "Events", columns = ~endsWith(., "_event")) |>
+      lt::lt_spanner(label = "N", columns = ~endsWith(., "_n")) |>
       lt::lt_spanner(
         label = "Probability of crossing efficacy bounds under H1",
-        columns = upper_cols)
+        columns = ~endsWith(., "_upper_prob"))
 
     if (design_type == "two-sided") {
       ans <- ans |> lt::lt_spanner(
         label = "Probability of crossing futility bounds under H1",
-        columns = lower_cols)
+        columns = ~endsWith(., "_lower_prob"))
     }
 
     # label the asymptotic/simulated/analysis columns, mirroring the
@@ -180,9 +169,8 @@ lt.simtrial_gs_wlr <- function(data,
     labels <- ifelse(
       startsWith(names(x), "asy"), "Asymptotic",
       ifelse(startsWith(names(x), "sim"), "Simulated", "Analysis"))
-    labels <- stats::setNames(as.list(labels), names(x))
-
-    do.call(lt::lt_label, c(list(ans), labels)) |>
+    ans |>
+      lt::lt_label(list(names(x), labels)) |>
       lt::lt_header(title = title, subtitle = subtitle)
   }
 }
