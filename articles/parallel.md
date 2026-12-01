@@ -148,10 +148,10 @@ waiting for the results.
 
 print(duration_sequential)
 #>    user  system elapsed 
-#>  13.141   0.025  13.167
+#>  13.155   0.046  13.202
 ```
 
-We can see that the CPU time is 13.14 and the elapsed time is 13.17
+We can see that the CPU time is 13.16 and the elapsed time is 13.20
 seconds. These provide our baseline for the computation time.
 
 As you may have anticipated, we see that for a lower number of events,
@@ -227,10 +227,10 @@ duration_parallel <- proc.time() - start_parallel
 
 print(duration_parallel)
 #>    user  system elapsed 
-#>   2.210   0.046  10.388
+#>   1.912   0.022   8.758
 ```
 
-We can see that the CPU time is 2.21 and the elapsed time is 10.39
+We can see that the CPU time is 1.91 and the elapsed time is 8.76
 seconds. The user time here appears to be drastically reduced because of
 how R keeps track of time; the time used by the parent process and not
 the children processes are reported for the user time. Therefore, we
