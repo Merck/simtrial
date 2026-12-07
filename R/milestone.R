@@ -80,6 +80,8 @@ milestone <- function(data, ms_time, test_type = c("log-log", "naive")) {
   ans$parameter <- ms_time
 
   if (na_ctrl + na_exp == 2) {
+    z_numerator <- NA_real_
+    z_denominator <- NA_real_
     z <- -Inf
   } else {
     if (test_type == "naive") {
@@ -89,11 +91,12 @@ milestone <- function(data, ms_time, test_type = c("log-log", "naive")) {
       z_numerator <- -(log(-log(surv_exp)) - log(-log(surv_ctrl)))
       z_denominator <- sqrt(sigma2_exp / log(surv_exp)^2 + sigma2_ctrl / log(surv_ctrl)^2)
     }
+    z <- z_numerator / z_denominator
   }
 
   ans$estimate <- z_numerator
   ans$se <- z_denominator
-  ans$z <- z_numerator / z_denominator
+  ans$z <- z
 
   return(ans)
 }
