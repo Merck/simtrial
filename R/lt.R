@@ -151,9 +151,9 @@ lt.simtrial_gs_wlr <- function(data,
     }
 
     ans <- ans |>
-      lt::lt_spanner(label = "Time", columns = ~endsWith(., "_time")) |>
-      lt::lt_spanner(label = "Events", columns = ~endsWith(., "_event")) |>
-      lt::lt_spanner(label = "N", columns = ~endsWith(., "_n")) |>
+      lt::lt_spanner(Time ~ endsWith(., "_time")) |>
+      lt::lt_spanner(Events ~ endsWith(., "_event")) |>
+      lt::lt_spanner(N ~ endsWith(., "_n")) |>
       lt::lt_spanner(
         label = "Probability of crossing efficacy bounds under H1",
         columns = ~endsWith(., "_upper_prob"))
