@@ -44,7 +44,7 @@ Imports:
     doFuture,
     foreach,
     future,
-    lt (>= 0.5),
+    lt (>= 1.0),
     methods,
     mvtnorm,
     stats,
