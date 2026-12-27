@@ -50,9 +50,10 @@ failure time and dropout time.
 i.e., 1 is a failure, 0 is a dropout.
 }
 
-The data frame also has the attribute "ratio", which is calculated as the
-number of "experimental" treatments divided by the number of "control"
-treatments from the input argument \code{block}.
+When \code{block} contains exactly the two treatments \code{"experimental"} and
+\code{"control"}, the attribute \code{ratio} gives their experimental-to-control
+allocation ratio. For other blocks, supply the ratio for the selected
+comparison to \code{\link[=wlr]{wlr()}}.
 }
 \description{
 \code{sim_pw_surv()} enables simulation of a clinical trial with

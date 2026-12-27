@@ -1,3 +1,7 @@
+# simtrial (development version)
+
+- `wlr()` uses the supplied randomization ratio for both time-to-event and counting-process inputs. For multi-arm trials, supply each pairwise ratio to compute null information. Standard two-arm simulations continue to use the planned ratio by default (#388).
+
 # simtrial 1.1.0
 
 ## Major changes
