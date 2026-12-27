@@ -58,9 +58,10 @@
 #' - `fail`: Indicator that `cte` was set using failure time;
 #'   i.e., 1 is a failure, 0 is a dropout.
 #'
-#' The data frame also has the attribute "ratio", which is calculated as the
-#' number of "experimental" treatments divided by the number of "control"
-#' treatments from the input argument `block`.
+#' When `block` contains exactly the two treatments `"experimental"` and
+#' `"control"`, the attribute `ratio` gives their experimental-to-control
+#' allocation ratio. For other blocks, supply the ratio for the selected
+#' comparison to [wlr()].
 #'
 #' @importFrom data.table ":=" .N data.table setDF setDT setorderv
 #'
@@ -198,7 +199,10 @@ sim_pw_surv <- function(
 
   setDF(ans)
 
-  attr(ans, "ratio") <- sum(block == "experimental") / sum(block == "control")
+  # A multi-arm block does not identify a single pairwise ratio.
+  if (setequal(block, c("experimental", "control"))) {
+    attr(ans, "ratio") <- sum(block == "experimental") / sum(block == "control")
+  }
   attr(ans, "generate_by_simpwsurv") <- "yes"
 
   return(ans)

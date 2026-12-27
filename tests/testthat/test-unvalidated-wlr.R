@@ -163,3 +163,65 @@ test_that("wlr.default() and wlr.tte_data() require arm='experimental'", {
   y <- counting_process(x, arm = "test")
   expect_silent(wlr(y, weight = fh(0, 0.5)))
 })
+
+test_that("wlr() uses each dose's planned ratio at shared multi-arm cuts", {
+  set.seed(55)
+  arms <- c("dose1", "dose2", "control")
+  rates <- data.frame(
+    stratum = "All", period = 1, treatment = arms, duration = 100, rate = log(2) / 12
+  )
+  trial <- sim_pw_surv(
+    n = 360, block = rep(arms, c(1, 2, 3)),
+    fail_rate = rates, dropout_rate = transform(rates, rate = 0.001)
+  )
+  expect_null(attr(trial, "ratio"))
+
+  for (events in c(100, 200)) {
+    cut <- cut_data_by_event(trial, events)
+    for (j in 1:2) {
+      pair <- cut[cut$treatment %in% c(arms[j], "control"), ]
+      pair$treatment[pair$treatment == arms[j]] <- "experimental"
+      cp <- counting_process(pair, arm = "experimental")
+      expect_error(wlr(pair, fh()), "ratio")
+      expect_error(wlr(cp, fh()), "ratio")
+
+      ratio <- j / 3
+      direct <- wlr(pair, fh(), ratio = ratio)
+      via_cp <- wlr(cp, fh(), ratio = ratio)
+      expect_equal(direct, via_cp)
+      expect_equal(direct$info0, sum(cp$event_total) * ratio / (1 + ratio)^2)
+    }
+  }
+})
+
+test_that("wlr() distinguishes a two-arm block from one containing an extra dose", {
+  set.seed(55)
+  block <- c("experimental", "experimental", "control")
+  cut <- sim_pw_surv(n = 180, block = block) |> cut_data_by_event(100)
+  cp <- counting_process(cut, arm = "experimental")
+  expect_equal(wlr(cut, fh())$info0, sum(cp$event_total) * 2 / 9)
+  expect_equal(wlr(cut, fh(), ratio = 1)$info0, sum(cp$event_total) / 4)
+  expect_equal(wlr(cut, fh(), ratio = 1), wlr(cp, fh(), ratio = 1))
+
+  rates <- data.frame(
+    stratum = "All", period = 1, treatment = c("experimental", "control", "dose2"),
+    duration = 100, rate = 0.1
+  )
+  trial <- sim_pw_surv(
+    n = 180, block = c(block, "dose2"), fail_rate = rates,
+    dropout_rate = transform(rates, rate = 0.001)
+  )
+  expect_null(attr(trial, "ratio"))
+})
+
+test_that("wlr() rejects invalid ratios and can override an old zero attribute", {
+  set.seed(55)
+  cut <- sim_pw_surv(n = 100) |> cut_data_by_event(50)
+  attr(cut, "ratio") <- 0
+  cp <- counting_process(cut, arm = "experimental")
+  expect_equal(wlr(cut, fh(), ratio = 0.5)$info0, sum(cp$event_total) * 2 / 9)
+  for (bad in list(NULL, numeric(), 0, -1, NA_real_, Inf, c(1, 2), "1", matrix(1))) {
+    expect_error(wlr(cut, fh(), ratio = bad), "ratio")
+    expect_error(wlr(cp, fh(), ratio = bad), "ratio")
+  }
+})
